@@ -255,22 +255,31 @@ def main():
     sort_option = st.selectbox(
         "选择排序方式",
         ["运动日期(降序)", "运动日期(升序)", "消耗卡路里(降序)", "消耗卡路里(升序)", 
-         "运动时长(降序)", "运动时长(升序)", "平均心率(降序)", "平均心率(升序)"]
+         "运动时长(降序)", "运动时长(升序)", "平均心率(降序)", "平均心率(升序)",
+         "运动强度(降序)", "运动强度(升序)"]
     )
     
-    sort_mapping = {
-        "运动日期(降序)": ('运动日期', False),
-        "运动日期(升序)": ('运动日期', True),
-        "消耗卡路里(降序)": ('消耗卡路里', False),
-        "消耗卡路里(升序)": ('消耗卡路里', True),
-        "运动时长(降序)": ('运动时长(分钟)', False),
-        "运动时长(升序)": ('运动时长(分钟)', True),
-        "平均心率(降序)": ('平均心率', False),
-        "平均心率(升序)": ('平均心率', True)
-    }
+    intensity_order = {'低强度': 0, '中强度': 1, '高强度': 2}
     
-    sort_col, ascending = sort_mapping[sort_option]
-    display_df = filtered_df.sort_values(by=sort_col, ascending=ascending).reset_index(drop=True)
+    if sort_option in ["运动强度(降序)", "运动强度(升序)"]:
+        ascending = sort_option == "运动强度(升序)"
+        display_df = filtered_df.copy()
+        display_df['强度排序键'] = display_df['运动强度'].map(intensity_order)
+        display_df = display_df.sort_values(by='强度排序键', ascending=ascending).reset_index(drop=True)
+        display_df = display_df.drop(columns=['强度排序键'])
+    else:
+        sort_mapping = {
+            "运动日期(降序)": ('运动日期', False),
+            "运动日期(升序)": ('运动日期', True),
+            "消耗卡路里(降序)": ('消耗卡路里', False),
+            "消耗卡路里(升序)": ('消耗卡路里', True),
+            "运动时长(降序)": ('运动时长(分钟)', False),
+            "运动时长(升序)": ('运动时长(分钟)', True),
+            "平均心率(降序)": ('平均心率', False),
+            "平均心率(升序)": ('平均心率', True)
+        }
+        sort_col, ascending = sort_mapping[sort_option]
+        display_df = filtered_df.sort_values(by=sort_col, ascending=ascending).reset_index(drop=True)
     
     display_df['序号'] = range(1, len(display_df) + 1)
     
